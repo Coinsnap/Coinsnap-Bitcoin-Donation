@@ -24,6 +24,7 @@ $options = array(
     'coinsnap_donation_forms_migrated',
     'coinsnap_donation_defaults_created',
     'coinsnap_donation_webhook_rotated',
+    'coinsnap_donation_webhook_error',
 );
 // coinsnap_webhook_secret is shared with other Coinsnap plugins and is left alone.
 

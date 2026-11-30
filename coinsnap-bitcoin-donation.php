@@ -127,6 +127,40 @@ function coinsnap_bitcoin_donation_rotate_webhook_secret_once() {
     update_option( 'coinsnap_donation_webhook_rotated', '2026-11' );
 }
 
+/**
+ * Why the payment server refused to register the webhook, from register_webhook()'s result:
+ * "HTTP 400: Webhook URL must be a valid HTTPS URL.", or a fixed text when the server could not be
+ * reached. Plain text of at most 200 characters plus the status; no key, secret or store ID.
+ * It is logged and remembered for the notice in wp-admin; '' forgets it (the webhook is registered).
+ */
+function coinsnap_bitcoin_donation_webhook_refusal( $result ) {
+    $code = is_array( $result ) ? (int) ( $result['code'] ?? 0 ) : 0;
+    if ( 0 === $code ) {
+        return __( 'the payment server could not be reached', 'coinsnap-bitcoin-donation' );
+    }
+    $body   = $result['result'] ?? null;
+    $reason = is_array( $body ) ? ( $body['message'] ?? ( $body['errors'][0]['message'] ?? ( $body['error'] ?? ( $body[0]['message'] ?? '' ) ) ) ) : '';
+    $reason = is_string( $reason ) ? trim( (string) preg_replace( '/\s+/', ' ', wp_strip_all_tags( $reason ) ) ) : '';
+    $reason = function_exists( 'mb_substr' ) ? mb_substr( $reason, 0, 200 ) : substr( $reason, 0, 200 );
+    return 'HTTP ' . $code . ( '' !== $reason ? ': ' . $reason : '' );
+}
+
+function coinsnap_bitcoin_donation_remember_webhook_refusal( $refusal ) {
+    if ( '' === $refusal ) {
+        delete_option( 'coinsnap_donation_webhook_error' );
+        return;
+    }
+    update_option( 'coinsnap_donation_webhook_error', $refusal, false );
+    // Logged as an error so it is written at the default log level.
+    $core   = coinsnap_bitcoin_donation_get_core();
+    $logger = new \CoinsnapCore\Util\Logger(
+        (string) $core->get( 'log_dir_name' ),
+        (string) $core->get( 'log_file_name' ),
+        (string) ( \CoinsnapCore\Admin\SettingsPage::get_settings_for( $core )['log_level'] ?? 'error' )
+    );
+    $logger->error( 'webhook registration refused: ' . $refusal );
+}
+
 function coinsnap_bitcoin_donation_run_upgrade() {
     $version_key = 'coinsnap_donation_db_version';
     $current_version = get_option( $version_key, '0' );
@@ -232,13 +266,17 @@ class coinsnap_bitcoin_donation {
                     'url'    => $result['result']['url'],
                 );
                 update_option( $core->webhook_key(), $stored );
+                coinsnap_bitcoin_donation_remember_webhook_refusal( '' );
                 wp_send_json_success( array(
                     'message' => 'Webhook registered successfully',
                     'url'     => $result['result']['url'],
                     'id'      => $result['result']['id'],
                 ) );
             } else {
-                wp_send_json_error( __( 'Webhook registration failed. Check the connection settings.', 'coinsnap-bitcoin-donation' ) );
+                // Say why (not HTTPS, not reachable, webhook limit); the page prints this as text.
+                $refusal = coinsnap_bitcoin_donation_webhook_refusal( $result );
+                coinsnap_bitcoin_donation_remember_webhook_refusal( $refusal );
+                wp_send_json_error( __( 'Webhook registration failed. Check the connection settings.', 'coinsnap-bitcoin-donation' ) . ' (' . $refusal . ')' );
             }
         } catch ( \Throwable $e ) {
             wp_send_json_error( __( 'Webhook registration failed. Check the connection settings.', 'coinsnap-bitcoin-donation' ) );
@@ -280,15 +318,30 @@ class coinsnap_bitcoin_donation {
                                 'url'    => $result['result']['url'],
                             );
                             update_option( $core->webhook_key(), $stored );
+                            coinsnap_bitcoin_donation_remember_webhook_refusal( '' );
+                        } else {
+                            coinsnap_bitcoin_donation_remember_webhook_refusal( coinsnap_bitcoin_donation_webhook_refusal( $result ) );
                         }
+                    } else {
+                        coinsnap_bitcoin_donation_remember_webhook_refusal( '' );
                     }
                     // Webhook checked/registered — don't check again for 1 hour
                     set_transient( $webhook_transient, 'checked', HOUR_IN_SECONDS );
                 }
-            } catch ( \Exception $e ) {
+            } catch ( \Throwable $e ) {
                 // Retry in 5 minutes on error
                 set_transient( $webhook_transient, 'error', 5 * MINUTE_IN_SECONDS );
             }
+        }
+
+        // The connection status only looks at the store, so without this a refused webhook is invisible.
+        $refusal = get_option( 'coinsnap_donation_webhook_error' );
+        if ( is_string( $refusal ) && '' !== $refusal ) {
+            echo '<div class="notice notice-error"><p>' . esc_html( sprintf(
+                // translators: %s: the payment server's reason, e.g. "HTTP 400: Webhook URL must be a valid HTTPS URL."
+                __( 'Coinsnap Bitcoin Donation: the webhook could not be registered, so paid donations are not confirmed automatically. Reason: %s', 'coinsnap-bitcoin-donation' ),
+                $refusal
+            ) ) . '</p></div>';
         }
     }
 
