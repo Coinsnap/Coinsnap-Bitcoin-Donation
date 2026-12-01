@@ -36,7 +36,7 @@ Coinsnap is **Bitcoin payment software for merchants** and a brand of **Onlinesh
 
 ## Requirements
 
-Current plugin version: **1.5.9**
+Current plugin version: **1.5.10**
 
 - WordPress **5.2 or newer**
 - PHP **8.0 or newer**
@@ -317,3 +317,18 @@ Yes. The plugin is open source and available free of charge.
 * Update: Webhook handler stores donation form ID on shoutout and donor posts for per-form scoping.
 * Update: Uninstall cleanup includes CPT posts and migration options.
 * Fixed: Wide layout shortcodes force correct layout regardless of stored meta value.
+
+#### 1.5.10 :: 2026-12-01
+* Security: A donation, shoutout or public-donor entry is counted once, and only after Coinsnap or BTCPay Server confirms that the invoice is paid with the amount and currency the plugin recorded. Data sent by the browser or in the webhook is no longer trusted.
+* Security: Webhooks are accepted only with a valid signature made with this plugin's own secret. The "Disable Webhook Verification" switch is removed.
+* Security: API keys are shown masked in the settings (leave the field empty to keep the saved key). The BTCPay Server setup accepts only a key limited to one store and asks for fewer permissions.
+* Security: Donor details (email, postal address) can no longer be read through the public WordPress REST API. Logs no longer contain keys, secrets or donor email addresses.
+* Update: After the update the webhook is renewed automatically the first time an administrator opens the WordPress admin. Until then payments are confirmed by the status check on the donation page.
+* Update: Shoutouts show the amount that was actually invoiced.
+* New: Invoices carry the donation details and the donor fields filled in on the form, so payments are easier to match in Coinsnap or BTCPay Server.
+* New: If the webhook cannot be registered, the WordPress admin shows a notice with the payment server's reason (for example, that the site must be reachable over HTTPS). "Re-register Webhook" shows the same reason.
+* Fixed: When Coinsnap refuses a donation (for example, an amount that is too small for a store without Lightning), the donor sees the reason instead of "Invoice creation failed".
+* Fixed: Donations entered in BTC are invoiced with the correct amount.
+* Fixed: The minimum-amount message shows "0.000001 BTC" instead of "1.0E-6", and its German translation is applied again.
+* Fixed: A payment is no longer missed when Coinsnap cannot be reached at the moment its webhook arrives; the webhook is sent again.
+* Fixed: PHP 8.1 deprecation notices on every admin page; the old admin URL (admin.php?page=coinsnap-bitcoin-donation) redirects to the forms list again.
