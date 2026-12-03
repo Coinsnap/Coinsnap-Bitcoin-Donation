@@ -23,8 +23,11 @@ if ( ! defined( 'COINSNAP_BITCOIN_DONATION_PHP_VERSION' ) ) { define( 'COINSNAP_
 if ( ! defined( 'COINSNAP_BITCOIN_DONATION_PLUGIN_DIR' ) ) { define( 'COINSNAP_BITCOIN_DONATION_PLUGIN_DIR', plugin_dir_url( __FILE__ ) ); }
 if ( ! defined( 'COINSNAP_BITCOIN_DONATION_PLUGIN_PATH' ) ) { define( 'COINSNAP_BITCOIN_DONATION_PLUGIN_PATH', plugin_dir_path( __FILE__ ) ); }
 
-// Load coinsnap-core
-require_once COINSNAP_BITCOIN_DONATION_PLUGIN_PATH . 'vendor/coinsnap-core/coinsnap-core.php';
+// Load coinsnap-core: installed with Composer (coinsnap/coinsnap-core) and committed in vendor/. Only the
+// core's own bootstrap is included, never Composer's autoloader: when several plugins bundle the core,
+// the bootstrap runs the newest copy. Core classes and coinsnap_core_*() are used on plugins_loaded or
+// later only, so that every plugin has registered its copy before the choice is made.
+require_once COINSNAP_BITCOIN_DONATION_PLUGIN_PATH . 'vendor/coinsnap/coinsnap-core/coinsnap-core.php';
 
 // Load plugin classes
 require_once COINSNAP_BITCOIN_DONATION_PLUGIN_PATH . 'includes/class-coinsnap-bitcoin-donation-shoutout-posts.php';
@@ -377,7 +380,9 @@ class coinsnap_bitcoin_donation {
         $is_cpt_list = $hook === 'edit.php' && get_post_type() === 'donation-form';
 
         if ( $is_cpt_edit || $is_cpt_list ) {
-            wp_register_style( 'coinsnap-core-admin', plugin_dir_url( __FILE__ ) . 'vendor/coinsnap-core/assets/css/admin.css', array(), COINSNAP_CORE_VERSION );
+            // From the running copy of the core, which may be bundled by another Coinsnap plugin.
+            $core_copy = coinsnap_core_active();
+            wp_register_style( 'coinsnap-core-admin', $core_copy['url'] . 'assets/css/admin.css', array(), $core_copy['version'] );
             wp_enqueue_style( 'coinsnap-core-admin' );
             wp_enqueue_style( 'coinsnap-donation-form-admin', plugin_dir_url( __FILE__ ) . 'assets/css/donation-form-admin.css', array( 'coinsnap-core-admin' ), COINSNAP_BITCOIN_DONATION_VERSION );
         }
@@ -399,8 +404,10 @@ class coinsnap_bitcoin_donation {
 
         $core = coinsnap_bitcoin_donation_get_core();
 
-        wp_register_style( 'coinsnap-core-admin', plugin_dir_url( __FILE__ ) . 'vendor/coinsnap-core/assets/css/admin.css', array(), COINSNAP_CORE_VERSION );
-        wp_register_script( 'coinsnap-core-admin', plugin_dir_url( __FILE__ ) . 'vendor/coinsnap-core/assets/js/admin.js', array( 'jquery' ), COINSNAP_CORE_VERSION, true );
+        // From the running copy of the core, which may be bundled by another Coinsnap plugin.
+        $core_copy = coinsnap_core_active();
+        wp_register_style( 'coinsnap-core-admin', $core_copy['url'] . 'assets/css/admin.css', array(), $core_copy['version'] );
+        wp_register_script( 'coinsnap-core-admin', $core_copy['url'] . 'assets/js/admin.js', array( 'jquery' ), $core_copy['version'], true );
 
         wp_localize_script( 'coinsnap-core-admin', 'CoinsnapCoreAdmin', array(
             'option_key'        => $core->option_key(),
