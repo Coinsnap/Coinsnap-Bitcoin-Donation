@@ -86,6 +86,11 @@ class coinsnap_bitcoin_donation_Webhooks {
         // Nonce verification breaks when pages are served from cache with a stale wp_rest nonce.
         // The amount and currency sent to the provider are recorded here and checked when the invoice is paid.
 
+        // An older coinsnap-core, bundled by another plugin, is running: its paid check cannot be trusted, so no invoice.
+        if ( ! coinsnap_bitcoin_donation_core_ok() ) {
+            return new WP_REST_Response( array( 'success' => false, 'message' => __( 'Payment gateway is not configured. Please contact the site administrator.', 'coinsnap-bitcoin-donation' ) ), 503 );
+        }
+
         $core     = coinsnap_bitcoin_donation_get_core();
         $settings = \CoinsnapCore\Admin\SettingsPage::get_settings_for( $core );
         $generic  = __( 'Invoice creation failed. Please try again.', 'coinsnap-bitcoin-donation' );
