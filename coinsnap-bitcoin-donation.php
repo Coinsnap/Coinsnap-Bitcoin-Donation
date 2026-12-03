@@ -49,8 +49,13 @@ register_activation_hook( __FILE__, 'coinsnap_bitcoin_donation_activate' );
 register_deactivation_hook( __FILE__, 'coinsnap_bitcoin_donation_deactivate' );
 
 function coinsnap_bitcoin_donation_activate() {
-    $core = coinsnap_bitcoin_donation_get_core();
-    \CoinsnapCore\Database\PaymentTable::activate( $core );
+    // Activation runs after the other plugins have loaded, so the running core may be an older copy
+    // bundled by another plugin. Without a usable core the payment table is created on a later request.
+    if ( coinsnap_bitcoin_donation_core_ok() ) {
+        \CoinsnapCore\Database\PaymentTable::activate( coinsnap_bitcoin_donation_get_core() );
+    } else {
+        update_option( 'coinsnap_donation_table_pending', '1' );
+    }
     coinsnap_bitcoin_donation_run_upgrade();
 
     // Register CPT before migration — init has already fired during activation
@@ -96,11 +101,17 @@ function coinsnap_bitcoin_donation_get_core() {
 }
 
 /**
- * Whether the loaded coinsnap-core has the webhook checks this plugin relies on. Only one copy of the
- * core runs per site; if another plugin loaded an older one, webhooks are refused instead of trusted.
+ * Whether the running coinsnap-core can take payments: 1.1.0 or later (coinsnap_core_usable()), with the
+ * webhook checks this plugin relies on. Only one copy of the core runs per site: the newest copy bundled
+ * by the active Coinsnap plugins, unless another plugin used an older one first (the core then shows
+ * administrators a notice naming that plugin). With an older one no donation is started and webhooks
+ * are refused instead of trusted.
+ * Call on plugins_loaded or later only: coinsnap_core_usable() fixes the running copy.
  */
-function coinsnap_bitcoin_donation_core_ok() {
-    return method_exists( '\\CoinsnapCore\\Rest\\WebhookHelper', 'check_request' )
+function coinsnap_bitcoin_donation_core_ok(): bool {
+    return function_exists( 'coinsnap_core_usable' )
+        && coinsnap_core_usable()
+        && method_exists( '\\CoinsnapCore\\Rest\\WebhookHelper', 'check_request' )
         && method_exists( '\\CoinsnapCore\\Database\\PaymentTable', 'mark_paid_once' );
 }
 
@@ -210,14 +221,15 @@ class coinsnap_bitcoin_donation {
             add_action( 'wp_ajax_coinsnap_bitcoin_donation_reregister_webhook', array( $this, 'reregisterWebhook' ) );
         }
 
-        $core = coinsnap_bitcoin_donation_get_core();
-        add_action( 'admin_init', function () use ( $core ) {
-            \CoinsnapCore\Admin\SettingsPage::register_for( $core );
+        // This constructor runs while the main file is included: the core is used only in the hooks,
+        // so the running core copy is chosen after every plugin has registered its own.
+        add_action( 'admin_init', function () {
+            \CoinsnapCore\Admin\SettingsPage::register_for( coinsnap_bitcoin_donation_get_core() );
         } );
 
         add_action( 'admin_notices', array( $this, 'maybe_register_webhooks' ) );
-        add_action( 'admin_notices', function () use ( $core ) {
-            \CoinsnapCore\Admin\SettingsPage::maybe_show_setup_notice( $core );
+        add_action( 'admin_notices', function () {
+            \CoinsnapCore\Admin\SettingsPage::maybe_show_setup_notice( coinsnap_bitcoin_donation_get_core() );
         } );
         add_action( 'admin_notices', function () {
             if ( ! coinsnap_bitcoin_donation_core_ok() && current_user_can( 'manage_options' ) ) {
@@ -433,6 +445,12 @@ new Coinsnap_Bitcoin_Donation_Form_Renderer();
 add_action( 'plugins_loaded', function () {
     $core = coinsnap_bitcoin_donation_get_core();
     \CoinsnapCore\Auth\BTCPayAuthorizer::register_callback( $core );
+
+    // The payment table, if activation ran on a core that could not take payments.
+    if ( get_option( 'coinsnap_donation_table_pending' ) && coinsnap_bitcoin_donation_core_ok() ) {
+        \CoinsnapCore\Database\PaymentTable::activate( $core );
+        delete_option( 'coinsnap_donation_table_pending' );
+    }
 }, 20 );
 
 add_action( 'admin_init', function () {
