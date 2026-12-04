@@ -45,7 +45,7 @@ spl_autoload_register( function ( $class ) {
 // The core's functions, controlled by the test.
 function coinsnap_core_active(): array {
 	$GLOBALS['t_core_fn']++;
-	return array( 'version' => $GLOBALS['t_usable'] ? '1.2.0' : '1.0.0', 'dir' => '/old/', 'url' => 'https://example.test/old/', 'legacy' => ! $GLOBALS['t_usable'] );
+	return array( 'version' => $GLOBALS['t_usable'] ? '1.3.0' : '1.0.0', 'dir' => '/old/', 'url' => 'https://example.test/old/', 'legacy' => ! $GLOBALS['t_usable'] );
 }
 function coinsnap_core_usable(): bool {
 	$GLOBALS['t_core_fn']++;
@@ -102,8 +102,8 @@ require dirname( __DIR__ ) . '/coinsnap-bitcoin-donation.php';
 
 t( 'including the main file asks for no CoinsnapCore\\ class' . ( $GLOBALS['t_classes'] ? ' (asked: ' . implode( ', ', array_unique( $GLOBALS['t_classes'] ) ) . ')' : '' ), array() === $GLOBALS['t_classes'] );
 t( 'including the main file calls no coinsnap_core_*() function (got ' . $GLOBALS['t_core_fn'] . ')', 0 === $GLOBALS['t_core_fn'] );
-$registered = $GLOBALS['coinsnap_core_copies']['1.2.0'] ?? '';
-t( 'the bundled core 1.2.0 registered itself from vendor/coinsnap/coinsnap-core', '' !== $registered && realpath( $registered ) === realpath( dirname( __DIR__ ) . '/vendor/coinsnap/coinsnap-core' ) );
+$registered = $GLOBALS['coinsnap_core_copies']['1.3.0'] ?? '';
+t( 'the bundled core 1.3.0 registered itself from vendor/coinsnap/coinsnap-core', '' !== $registered && realpath( $registered ) === realpath( dirname( __DIR__ ) . '/vendor/coinsnap/coinsnap-core' ) );
 t( 'the activation hook is registered at the top level', isset( $GLOBALS['t_activation'] ) && is_callable( $GLOBALS['t_activation'] ) );
 
 // 2. Donation with an unusable core.
