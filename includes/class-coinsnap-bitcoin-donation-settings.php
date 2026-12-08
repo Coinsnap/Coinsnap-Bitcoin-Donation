@@ -66,10 +66,29 @@ class Coinsnap_Bitcoin_Donation_Settings {
         return '' !== $title ? $title : $label;
     }
 
+    /**
+     * The core's pages are not shown while an older Coinsnap core (loaded first by another plugin) is the
+     * one that runs: before 1.1.0 its settings page printed the saved API keys into the page.
+     *
+     * @return bool True when the notice was printed and the page must not be rendered.
+     */
+    private function old_core_notice() {
+        if ( coinsnap_bitcoin_donation_core_ok() ) {
+            return false;
+        }
+        echo '<div class="wrap"><div class="notice notice-error inline"><p>'
+            . esc_html__( 'This page is not available: another plugin loaded an older Coinsnap core. Update all Coinsnap plugins, then open this page again.', 'coinsnap-bitcoin-donation' )
+            . '</p></div></div>';
+        return true;
+    }
+
     public function register_admin_menu() {
         $core = coinsnap_bitcoin_donation_get_core();
 
         $render_settings = function () use ( $core ) {
+            if ( $this->old_core_notice() ) {
+                return;
+            }
             \CoinsnapCore\Admin\SettingsPage::render_page_for( $core );
         };
 
@@ -130,6 +149,9 @@ class Coinsnap_Bitcoin_Donation_Settings {
             'manage_options',
             'coinsnap-bitcoin-donation-transactions',
             function () use ( $core ) {
+                if ( $this->old_core_notice() ) {
+                    return;
+                }
                 \CoinsnapCore\Admin\TransactionsPage::render_page_for( $core );
             }
         );
@@ -150,6 +172,9 @@ class Coinsnap_Bitcoin_Donation_Settings {
             'manage_options',
             'coinsnap-bitcoin-donation-logs',
             function () use ( $core ) {
+                if ( $this->old_core_notice() ) {
+                    return;
+                }
                 $logger = new \CoinsnapCore\Util\Logger(
                     'donation-logs',
                     'donation.log',
