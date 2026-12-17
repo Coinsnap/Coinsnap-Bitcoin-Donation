@@ -1,10 +1,10 @@
-![Coinsnap Bitcoin Donation](https://coinsnap.io/wp-content/uploads/2025/12/Wordpress-Bitcoin-Donation.svg)
+![Coinsnap Donation](https://coinsnap.io/wp-content/uploads/2025/12/Wordpress-Bitcoin-Donation.svg)
 
-# Coinsnap Bitcoin Donation
+# Coinsnap Donation
 
 **Bitcoin donation plugin for WordPress — accept Bitcoin and Lightning contributions with Coinsnap or your own BTCPay Server.**
 
-Coinsnap Bitcoin Donation is an open-source WordPress plugin for creators, publishers, communities, nonprofits and website owners who want to accept voluntary Bitcoin contributions directly on their own website.
+Coinsnap Donation is an open-source WordPress plugin for creators, publishers, communities, nonprofits and website owners who want to accept voluntary Bitcoin contributions directly on their own website.
 
 Visitors can donate with **Bitcoin via Lightning or on-chain**. The plugin supports **Coinsnap** for a simple hosted payment setup or **BTCPay Server** for merchants and creators who prefer to run their own payment infrastructure.
 
@@ -86,8 +86,8 @@ The plugin includes a BTCPay setup wizard and webhook handling for both provider
 
 ## How it works
 
-1. Install and activate Coinsnap Bitcoin Donation.
-2. Open **Bitcoin Donations → Settings**.
+1. Install and activate Coinsnap Donation.
+2. Open **Coinsnap Donation → Settings**.
 3. Select **Coinsnap** or **BTCPay Server**.
 4. Enter the required payment-provider credentials.
 5. Create one or more donation forms.
@@ -99,10 +99,10 @@ The plugin includes a BTCPay setup wizard and webhook handling for both provider
 ### Install from WordPress.org
 
 1. In WordPress, go to **Plugins → Add New**.
-2. Search for **Coinsnap Bitcoin Donation**.
+2. Search for **Coinsnap Donation**.
 3. Click **Install Now**.
 4. Activate the plugin.
-5. Open **Bitcoin Donations → Settings** and connect your payment provider.
+5. Open **Coinsnap Donation → Settings** and connect your payment provider.
 
 ### Install from GitHub
 
@@ -119,7 +119,7 @@ Coinsnap follows a non-custodial approach and does not hold merchant Bitcoin. Pa
 
 ## Resources
 
-- [Coinsnap Bitcoin Donation product page](https://coinsnap.io/wp-plugins/wp-bitcoin-donation/)
+- [Coinsnap Donation product page](https://coinsnap.io/wp-plugins/wp-bitcoin-donation/)
 - [WordPress Plugin Directory](https://wordpress.org/plugins/coinsnap-bitcoin-donation/)
 - [Live demo](https://donation.coinsnap.org/)
 - [Coinsnap Wallet](https://coinsnap.io/wallet/)

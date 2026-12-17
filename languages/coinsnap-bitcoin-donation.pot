@@ -377,7 +377,7 @@ msgstr ""
 
 #: includes/class-coinsnap-bitcoin-donation-settings.php:28
 #: includes/class-coinsnap-bitcoin-donation-settings.php:29
-msgid "Coinsnap Bitcoin Donation"
+msgid "Coinsnap Donation"
 msgstr ""
 
 #: includes/class-coinsnap-bitcoin-donation-settings.php:68

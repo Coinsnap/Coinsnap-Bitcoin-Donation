@@ -1,9 +1,9 @@
 <?php
 /*
- * Plugin Name:        Coinsnap Bitcoin Donation
+ * Plugin Name:        Coinsnap Donation
  * Plugin URI:         https://coinsnap.io/wp-plugins/wp-bitcoin-donation/
  * Description:        Easy Bitcoin donations on a WordPress website
- * Version:            1.5.10
+ * Version:            1.5.11
  * Author:             Coinsnap
  * Author URI:         https://coinsnap.io/
  * Text Domain:        coinsnap-bitcoin-donation
@@ -17,7 +17,7 @@
 defined( 'ABSPATH' ) || exit;
 
 if ( ! defined( 'COINSNAP_BITCOIN_DONATION_REFERRAL_CODE' ) ) { define( 'COINSNAP_BITCOIN_DONATION_REFERRAL_CODE', 'D19833' ); }
-if ( ! defined( 'COINSNAP_BITCOIN_DONATION_VERSION' ) ) { define( 'COINSNAP_BITCOIN_DONATION_VERSION', '1.5.10' ); }
+if ( ! defined( 'COINSNAP_BITCOIN_DONATION_VERSION' ) ) { define( 'COINSNAP_BITCOIN_DONATION_VERSION', '1.5.11' ); }
 if ( ! defined( 'COINSNAP_BITCOIN_DONATION_PHP_VERSION' ) ) { define( 'COINSNAP_BITCOIN_DONATION_PHP_VERSION', '8.0' ); }
 if ( ! defined( 'COINSNAP_BITCOIN_DONATION_PLUGIN_DIR' ) ) { define( 'COINSNAP_BITCOIN_DONATION_PLUGIN_DIR', plugin_dir_url( __FILE__ ) ); }
 if ( ! defined( 'COINSNAP_BITCOIN_DONATION_PLUGIN_PATH' ) ) { define( 'COINSNAP_BITCOIN_DONATION_PLUGIN_PATH', plugin_dir_path( __FILE__ ) ); }
@@ -73,7 +73,7 @@ function coinsnap_bitcoin_donation_get_core() {
     static $core = null;
     if ( $core === null ) {
         $core = new \CoinsnapCore\PluginInstance( array(
-            'plugin_name'              => 'Bitcoin Donation',
+            'plugin_name'              => 'Coinsnap Donation',
             'option_key'               => 'coinsnap_bitcoin_donation_options',
             'webhook_key'              => 'coinsnap_donation_webhook',
             'table_suffix'             => 'coinsnap_donation_payments',
@@ -232,7 +232,7 @@ class coinsnap_bitcoin_donation {
         } );
         add_action( 'admin_notices', function () {
             if ( ! coinsnap_bitcoin_donation_core_ok() && current_user_can( 'manage_options' ) ) {
-                echo '<div class="notice notice-error"><p>' . esc_html__( 'Coinsnap Bitcoin Donation: another plugin loaded an older Coinsnap core. Donation webhooks are refused until all Coinsnap plugins are updated.', 'coinsnap-bitcoin-donation' ) . '</p></div>';
+                echo '<div class="notice notice-error"><p>' . esc_html__( 'Coinsnap Donation: another plugin loaded an older Coinsnap core. Donation webhooks are refused until all Coinsnap plugins are updated.', 'coinsnap-bitcoin-donation' ) . '</p></div>';
             }
         } );
     }
@@ -353,7 +353,7 @@ class coinsnap_bitcoin_donation {
         if ( is_string( $refusal ) && '' !== $refusal ) {
             echo '<div class="notice notice-error"><p>' . esc_html( sprintf(
                 // translators: %s: the payment server's reason, e.g. "HTTP 400: Webhook URL must be a valid HTTPS URL."
-                __( 'Coinsnap Bitcoin Donation: the webhook could not be registered, so paid donations are not confirmed automatically. Reason: %s', 'coinsnap-bitcoin-donation' ),
+                __( 'Coinsnap Donation: the webhook could not be registered, so paid donations are not confirmed automatically. Reason: %s', 'coinsnap-bitcoin-donation' ),
                 $refusal
             ) ) . '</p></div>';
         }
