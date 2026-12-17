@@ -3,7 +3,7 @@
 Contributors: coinsnap
 Tags: bitcoin, lightning, donation, bitcoin donations, sats, btcpay, btcpay server
 Requires at least: 5.2
-Tested up to: 6.9
+Tested up to: 7.2
 Requires PHP: 8.0
 Stable tag: 1.5.10
 License: GPL2

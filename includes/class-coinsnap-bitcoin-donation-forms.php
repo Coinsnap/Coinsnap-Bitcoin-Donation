@@ -1018,9 +1018,9 @@ class Coinsnap_Bitcoin_Donation_Forms {
         foreach ( $wp_settings_fields['bitcoin_donation'][$section_id] as $field ) {
             $class = '';
             if ( ! empty( $field['args']['class'] ) ) {
-                $class = ' ' . esc_attr( $field['args']['class'] );
+                $class = ' ' . $field['args']['class'];
             }
-            echo '<div class="csc-field-row' . $class . '">';
+            echo '<div class="' . esc_attr( 'csc-field-row' . $class ) . '">';
             if ( ! empty( $field['title'] ) ) {
                 $label_for = ! empty( $field['args']['label_for'] ) ? $field['args']['label_for'] : '';
                 if ( $label_for ) {
