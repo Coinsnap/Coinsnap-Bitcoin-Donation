@@ -95,13 +95,16 @@ class Coinsnap_Bitcoin_Donation_Settings {
         $cpt_url = 'edit.php?post_type=donation-form';
 
         // Parent menu opens CPT list directly
+        // Menu icon, source in assets/images/menu-icon.svg. WordPress recolours a menu icon by rewriting
+        // double-quoted fill attributes only, so the outline sits in a mask and the painted rect takes the colour.
+        $menu_icon = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgdmlld0JveD0iMCAwIDI0IDI0Ij48bWFzayBpZD0ibSI+PGcgZmlsbD0nbm9uZScgc3Ryb2tlPScjZmZmJyBzdHJva2Utd2lkdGg9JzEuOScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyBzdHJva2UtbGluZWpvaW49J3JvdW5kJz48cGF0aCBkPSJNMTIgMjAgNC43IDEyLjhDLS4xIDguMSA2LjcgMi42IDEyIDhjNS4zLTUuNCAxMi4xLjEgNy4zIDQuOFoiLz48L2c+PC9tYXNrPjxyZWN0IHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgZmlsbD0iI2E3YWFhZCIgbWFzaz0idXJsKCNtKSIvPjwvc3ZnPg==';
         add_menu_page(
-            __( 'Coinsnap Bitcoin Donation', 'coinsnap-bitcoin-donation' ),
-            __( 'Coinsnap Bitcoin Donation', 'coinsnap-bitcoin-donation' ),
+            __( 'Coinsnap Donation', 'coinsnap-bitcoin-donation' ),
+            __( 'Coinsnap Donation', 'coinsnap-bitcoin-donation' ),
             'manage_options',
             $cpt_url,
             '',
-            plugin_dir_url( dirname( __FILE__ ) ) . 'assets/images/bitcoin.svg',
+            $menu_icon,
             100
         );
 
