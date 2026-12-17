@@ -1,11 +1,11 @@
-=== Coinsnap Bitcoin Donation ===
+=== Coinsnap Donation ===
 
 Contributors: coinsnap
 Tags: bitcoin, lightning, donation, bitcoin donations, sats, btcpay, btcpay server
 Requires at least: 5.2
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.5.10
+Stable tag: 1.5.11
 License: GPL2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,7 +13,7 @@ Accept Bitcoin and Lightning donations on WordPress with unlimited donation form
 
 == Description ==
 
-Coinsnap Bitcoin Donation is a WordPress plugin for accepting voluntary Bitcoin contributions directly on your website.
+Coinsnap Donation is a WordPress plugin for accepting voluntary Bitcoin contributions directly on your website.
 
 Visitors can donate with Bitcoin via Lightning or Bitcoin on-chain. You can use Coinsnap for a simple payment setup or connect your own BTCPay Server.
 
@@ -85,9 +85,9 @@ Coinsnap is Bitcoin payment software for merchants and a brand of Onlineshop24 d
 = Install from WordPress.org =
 
 1. In WordPress, go to **Plugins → Add New**.
-2. Search for **Coinsnap Bitcoin Donation**.
+2. Search for **Coinsnap Donation**.
 3. Click **Install Now** and activate the plugin.
-4. Go to **Bitcoin Donations → Settings**.
+4. Go to **Coinsnap Donation → Settings**.
 5. Select Coinsnap or BTCPay Server and enter the required credentials.
 6. Create a donation form.
 7. Copy its shortcode into a page, post, sidebar or other shortcode-compatible area.
@@ -128,7 +128,7 @@ No. When using Coinsnap, you do not need to operate your own Lightning node or B
 
 == Screenshots ==
 
-1. Coinsnap Bitcoin Donation plugin installation
+1. Coinsnap Donation plugin installation
 2. Coinsnap payment settings
 3. BTCPay Server payment settings
 4. Donation form
@@ -312,3 +312,8 @@ No. When using Coinsnap, you do not need to operate your own Lightning node or B
 * Fixed: The minimum-amount message shows "0.000001 BTC" instead of "1.0E-6", and its German translation is applied again.
 * Fixed: A payment is no longer missed when Coinsnap cannot be reached at the moment its webhook arrives; the webhook is sent again.
 * Fixed: PHP 8.1 deprecation notices on every admin page; the old admin URL (admin.php?page=coinsnap-bitcoin-donation) redirects to the forms list again.
+
+= 1.5.11 :: 2026-12-17 =
+* Update: The plugin is now called "Coinsnap Donation" and has a new icon in the WordPress menu. All Coinsnap plugins are listed together in the menu.
+* Update: The shared Coinsnap payment library is updated.
+* Fix: Issues reported by the WordPress Plugin Check are resolved.
